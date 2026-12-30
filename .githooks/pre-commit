@@ -1,0 +1,10 @@
+#!/bin/sh
+# Git runs this before every commit. If the file check fails, nothing is committed.
+# It tries each common name for Python, because Windows and Mac use different ones.
+for python in python3 python py; do
+  if "$python" -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1; then
+    exec "$python" scripts/check_files.py --staged
+  fi
+done
+echo "Commit stopped: the file check needs Python 3.9 or newer, and none was found." >&2
+exit 1
